@@ -1,0 +1,37 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Validate Python syntax
+        run: python -m compileall main.py database.py benchmark.py optimizer.py report.py test_analyzer.py
+
+      - name: Run automated tests
+        run: python -m unittest discover -v
+
+      - name: Run application smoke test
+        run: python main.py --records 10000 --iterations 3
+
+      - name: Verify generated reports
+        run: |
+          test -s reports/performance_report.json
+          test -s reports/performance_report.csv
